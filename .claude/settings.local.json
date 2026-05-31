@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet restore *)",
+      "Bash(dotnet build *)",
+      "Bash(dotnet ef *)",
+      "Bash(sqlcmd *)",
+      "Bash(Get-ChildItem -Recurse -Filter \"*.java\" \"C:\\\\Users\\\\Usuario\\\\Documents\\\\Claude\\\\Projects\\\\Aplicacion de gastos\\\\ControlGastosAndroid\\\\app\\\\src\\\\main\\\\java\")",
+      "Bash(Select-Object FullName)"
+    ]
+  }
+}

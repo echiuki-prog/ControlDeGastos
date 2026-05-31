@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Get-ChildItem -Path \"C:\\\\Users\\\\Usuario\\\\Documents\\\\Claude\\\\Projects\\\\Aplicacion de gastos\\\\ControlDeGastos.Web\" -Recurse -Force)",
+      "Bash(Select-Object FullName, PSIsContainer)",
+      "Bash(ConvertTo-Csv -NoTypeInformation)",
+      "Bash(Select-Object -Skip 1)",
+      "Bash(Sort-Object)",
+      "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\Usuario\\\\Documents\\\\Claude\\\\Projects\\\\Aplicacion de gastos\\\\ControlDeGastos.Web\" -Recurse -Force | Select-Object FullName | ForEach-Object { $_.FullName })",
+      "Bash(dotnet run *)",
+      "Bash(dotnet build *)",
+      "PowerShell(Start-Sleep -Seconds 6; try { \\(Invoke-WebRequest -Uri \"http://localhost:5050\" -UseBasicParsing -TimeoutSec 5\\).StatusCode } catch { \"Error: $_\" })",
+      "Bash(node *)",
+      "PowerShell(Stop-Process *)"
+    ]
+  }
+}

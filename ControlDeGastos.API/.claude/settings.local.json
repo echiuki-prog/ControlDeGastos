@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Service *)",
+      "PowerShell(Get-Content *)",
+      "PowerShell(Invoke-RestMethod -Uri \"http://localhost:5000/api/usuarios\" -Method GET -ContentType \"application/json\" | ConvertTo-Json -Depth 5)",
+      "PowerShell(Invoke-RestMethod -Uri \"http://localhost:5000/api/sync/inicial\" -Method GET -ContentType \"application/json\" | ConvertTo-Json -Depth 5)",
+      "Bash(curl -s http://localhost:5000/api/usuarios)",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl *)"
+    ]
+  }
+}

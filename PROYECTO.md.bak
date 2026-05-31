@@ -1,0 +1,72 @@
+# App de Gastos Familiares
+
+## Objetivo
+App Android para control de gastos del hogar, compartida entre los miembros de la familia. Sincronización exclusivamente por WiFi local, sin nube ni internet.
+
+## Usuarios
+Fijos (cargados directamente en BD): Esteban + 1 familiar. Sin pantalla de registro.
+
+## Arquitectura
+- **Teléfonos (clientes):** Solo Android. App con base de datos local Room/SQLite.
+- **Servidor:** Notebook de Esteban corriendo en la red WiFi local.
+- **Comunicación:** REST API por HTTP en red local.
+
+```
+[Teléfonos Android]  ──── WiFi local ────►  [Notebook Esteban]
+                                              ├── ASP.NET Core Web API
+                                              └── SQL Server Express
+```
+
+## Stack tecnológico
+| Capa | Tecnología |
+|---|---|
+| App Android | Kotlin + Room (SQLite local) |
+| Sync en background | WorkManager |
+| Backend | ASP.NET Core Web API (.NET / C#) |
+| Base de datos central | SQL Server Express |
+| IDs | UUID v4 generados en el teléfono |
+
+## Comportamiento offline
+- Los gastos se guardan localmente (Room) con `sincronizado = false`
+- Al detectar WiFi de casa → sincroniza automáticamente en background
+- Cada teléfono guarda `ultima_sincronizacion` para sync incremental
+
+## Estrategia de sincronización
+- **Last Write Wins** basado en `fecha_modificacion`
+- **Soft Delete** — los registros no se borran físicamente, se marcan con `eliminado = 1`
+- El servidor devuelve solo registros modificados desde `ultima_sincronizacion`
+
+## Modelo de datos
+
+### usuarios
+| Campo | Tipo |
+|---|---|
+| id | UUID |
+| nombre | VARCHAR |
+| dispositivo_id | VARCHAR |
+
+### categorias
+| Campo | Tipo |
+|---|---|
+| id | UUID |
+| nombre | VARCHAR |
+| fecha_modificacion | DATETIME |
+| eliminado | BIT |
+
+### gastos
+| Campo | Tipo | Notas |
+|---|---|---|
+| id | UUID | Generado en el teléfono |
+| usuario_id | UUID | FK → usuarios |
+| categoria_id | UUID | FK → categorias |
+| monto | DECIMAL(18,2) | Ajustado para inflación argentina |
+| descripcion | VARCHAR | Opcional |
+| fecha | DATETIME | Cuándo ocurrió el gasto |
+| fecha_modificacion | DATETIME | Se actualiza al editar |
+| eliminado | BIT | Soft delete |
+| sincronizado | BIT | **Solo en el teléfono**, no viaja al servidor |
+
+## Pendiente definir
+- Endpoints de la API REST
+- Estructura del proyecto ASP.NET
+- Estructura del proyecto Android

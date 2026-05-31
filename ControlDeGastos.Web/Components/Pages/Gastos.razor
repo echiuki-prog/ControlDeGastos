@@ -1,0 +1,139 @@
+@page "/gastos"
+@inject GastosService GastosService
+
+<h1 class="page-title">Gastos</h1>
+
+<!-- Filtros -->
+<div class="filter-bar">
+    <div class="filter-group">
+        <label>Desde</label>
+        <input type="date" @bind="filtro.FechaDesde" />
+    </div>
+    <div class="filter-group">
+        <label>Hasta</label>
+        <input type="date" @bind="filtro.FechaHasta" />
+    </div>
+    <div class="filter-group">
+        <label>Grupo</label>
+        <select @bind="grupoSeleccionadoId" @bind:after="OnGrupoChanged">
+            <option value="">Todos los grupos</option>
+            @foreach (var grupo in grupos)
+            {
+                <option value="@grupo.Id">@grupo.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Categoría</label>
+        <select @bind="categoriaSeleccionadaId">
+            <option value="">Todas las categorías</option>
+            @foreach (var cat in categoriasFiltradas)
+            {
+                <option value="@cat.Id">@cat.Nombre</option>
+            }
+        </select>
+    </div>
+    <div class="filter-group">
+        <label>Descripción</label>
+        <input type="text" placeholder="Buscar..." @bind="filtro.Descripcion" />
+    </div>
+    <button class="btn btn-primary" @onclick="Buscar">Filtrar</button>
+    <button class="btn btn-secondary" @onclick="LimpiarFiltros">Limpiar</button>
+</div>
+
+<!-- Tabla -->
+<div class="table-card">
+    @if (cargando)
+    {
+        <div class="loading">Cargando...</div>
+    }
+    else if (!gastos.Any())
+    {
+        <div class="empty-state">No se encontraron gastos con los filtros seleccionados.</div>
+    }
+    else
+    {
+        <div class="table-info">
+            @gastos.Count gasto(s) — Total: <strong>$@gastos.Sum(g => g.Monto).ToString("N0")</strong>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Descripción</th>
+                    <th>Grupo</th>
+                    <th>Categoría</th>
+                    <th style="text-align:right">Monto</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var gasto in gastos)
+                {
+                    <tr>
+                        <td>@gasto.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@(gasto.Descripcion ?? "—")</td>
+                        <td>@(gasto.Categoria?.GrupoCategoria?.Nombre ?? "—")</td>
+                        <td><span class="badge">@(gasto.Categoria?.Nombre ?? "—")</span></td>
+                        <td class="monto-cell">$@gasto.Monto.ToString("N0")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@code {
+    FiltroGastos filtro = new();
+    List<Gasto> gastos = new();
+    List<GrupoCategoria> grupos = new();
+    List<Categoria> categoriasFiltradas = new();
+    string grupoSeleccionadoId = "";
+    string categoriaSeleccionadaId = "";
+    bool cargando = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Filtro por defecto: mes actual
+        var hoy = DateTime.Today;
+        filtro.FechaDesde = new DateTime(hoy.Year, hoy.Month, 1);
+        filtro.FechaHasta = hoy;
+
+        grupos = await GastosService.GetGruposAsync();
+        await Buscar();
+    }
+
+    private async Task Buscar()
+    {
+        cargando = true;
+        filtro.GrupoCategoriaId = string.IsNullOrEmpty(grupoSeleccionadoId) ? null : Guid.Parse(grupoSeleccionadoId);
+        filtro.CategoriaId = string.IsNullOrEmpty(categoriaSeleccionadaId) ? null : Guid.Parse(categoriaSeleccionadaId);
+        gastos = await GastosService.GetGastosAsync(filtro);
+        cargando = false;
+    }
+
+    private void OnGrupoChanged()
+    {
+        categoriaSeleccionadaId = "";
+        if (!string.IsNullOrEmpty(grupoSeleccionadoId) && Guid.TryParse(grupoSeleccionadoId, out var id))
+        {
+            var grupo = grupos.FirstOrDefault(g => g.Id == id);
+            categoriasFiltradas = grupo?.Categorias.ToList() ?? new();
+        }
+        else
+        {
+            categoriasFiltradas = new();
+        }
+    }
+
+    private async Task LimpiarFiltros()
+    {
+        filtro = new();
+        grupoSeleccionadoId = "";
+        categoriaSeleccionadaId = "";
+        categoriasFiltradas = new();
+        var hoy = DateTime.Today;
+        filtro.FechaDesde = new DateTime(hoy.Year, hoy.Month, 1);
+        filtro.FechaHasta = hoy;
+        await Buscar();
+    }
+}

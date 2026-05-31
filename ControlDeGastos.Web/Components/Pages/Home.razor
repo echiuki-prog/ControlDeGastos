@@ -1,0 +1,133 @@
+@page "/"
+@inject GastosService GastosService
+@inject IJSRuntime JS
+
+<h1 class="page-title">Dashboard</h1>
+
+@if (cargando)
+{
+    <div class="loading">Cargando datos...</div>
+}
+else
+{
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-label">Total mes actual</div>
+            <div class="stat-value">$@totalMesActual.ToString("N0")</div>
+            <div class="stat-sub">@DateTime.Now.ToString("MMMM yyyy")</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Total mes anterior</div>
+            <div class="stat-value">$@totalMesAnterior.ToString("N0")</div>
+            <div class="stat-sub">@DateTime.Now.AddMonths(-1).ToString("MMMM yyyy")</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Variación</div>
+            @{
+                var variacion = totalMesAnterior > 0
+                    ? ((totalMesActual - totalMesAnterior) / totalMesAnterior * 100)
+                    : 0;
+                var clase = variacion <= 0 ? "positive" : "negative";
+                var signo = variacion >= 0 ? "+" : "";
+            }
+            <div class="stat-value @clase">@signo@variacion.ToString("N1")%</div>
+            <div class="stat-sub">vs mes anterior</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Gastos este mes</div>
+            <div class="stat-value">@cantidadGastos</div>
+            <div class="stat-sub">transacciones</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="chart-card">
+            <div class="chart-title">Por categoría — @DateTime.Now.ToString("MMMM yyyy")</div>
+            <div class="chart-container">
+                @if (resumenCategorias.Any())
+                {
+                    <canvas id="chartTorta"></canvas>
+                }
+                else
+                {
+                    <div class="sin-datos">Sin gastos registrados este mes</div>
+                }
+            </div>
+        </div>
+        <div class="chart-card">
+            <div class="chart-title">Evolución mensual — @DateTime.Now.Year</div>
+            <div class="chart-container">
+                @if (resumenMeses.Any())
+                {
+                    <canvas id="chartBarras"></canvas>
+                }
+                else
+                {
+                    <div class="sin-datos">Sin datos para @DateTime.Now.Year</div>
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    bool cargando = true;
+    bool graficosRenderizados = false;
+    decimal totalMesActual;
+    decimal totalMesAnterior;
+    int cantidadGastos;
+    List<ResumenCategoria> resumenCategorias = new();
+    List<ResumenMes> resumenMeses = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var hoy = DateTime.Today;
+        var inicioMes = new DateTime(hoy.Year, hoy.Month, 1);
+        var finMes = inicioMes.AddMonths(1).AddDays(-1);
+
+        totalMesActual = await GastosService.GetTotalMesActualAsync();
+        totalMesAnterior = await GastosService.GetTotalMesAnteriorAsync();
+        cantidadGastos = await GastosService.GetCantidadGastosMesActualAsync();
+        resumenCategorias = await GastosService.GetResumenPorCategoriaAsync(inicioMes, finMes);
+        resumenMeses = await GastosService.GetResumenPorMesAsync(hoy.Year);
+
+        cargando = false;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!cargando && !graficosRenderizados)
+        {
+            graficosRenderizados = true;
+            try
+            {
+                await RenderizarGraficos();
+            }
+            catch
+            {
+                graficosRenderizados = false;
+            }
+        }
+    }
+
+    private async Task RenderizarGraficos()
+    {
+        if (resumenCategorias.Any())
+        {
+            var labels = resumenCategorias.Select(r => r.Categoria).ToArray();
+            var valores = resumenCategorias.Select(r => (double)r.Total).ToArray();
+            var colores = new[] {
+                "#6c63ff","#f59e0b","#10b981","#ef4444","#3b82f6",
+                "#ec4899","#14b8a6","#f97316","#8b5cf6","#06b6d4"
+            };
+            await JS.InvokeVoidAsync("crearGraficoTorta", "chartTorta", labels, valores, colores);
+        }
+
+        if (resumenMeses.Any())
+        {
+            var mesesLabels = resumenMeses.Select(r => r.Etiqueta).ToArray();
+            var mesesValores = resumenMeses.Select(r => (double)r.Total).ToArray();
+            await JS.InvokeVoidAsync("crearGraficoBarras", "chartBarras", mesesLabels, mesesValores);
+        }
+    }
+}
