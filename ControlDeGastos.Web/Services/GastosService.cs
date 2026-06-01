@@ -149,4 +149,109 @@ public class GastosService
             .Where(g => !g.Eliminado && g.Fecha >= inicio && g.Fecha < fin)
             .CountAsync();
     }
+
+    // ── Grupos CRUD ───────────────────────────────────────────────────────────
+
+    public async Task SaveGrupoAsync(GrupoCategoria grupo)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        grupo.FechaModificacion = DateTime.Now;
+        if (grupo.Id == Guid.Empty)
+        {
+            grupo.Id = Guid.NewGuid();
+            db.GruposCategorias.Add(grupo);
+        }
+        else
+        {
+            db.GruposCategorias.Update(grupo);
+        }
+        await db.SaveChangesAsync();
+    }
+
+    public async Task<bool> EliminarGrupoAsync(Guid id)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var grupo = await db.GruposCategorias
+            .Include(g => g.Categorias.Where(c => !c.Eliminado))
+            .FirstOrDefaultAsync(g => g.Id == id);
+        if (grupo == null) return false;
+        if (grupo.Categorias.Any()) return false;
+        grupo.Eliminado = true;
+        grupo.FechaModificacion = DateTime.Now;
+        await db.SaveChangesAsync();
+        return true;
+    }
+
+    // ── Categorías CRUD ───────────────────────────────────────────────────────
+
+    public async Task<List<Categoria>> GetCategoriasAsync()
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        return await db.Categorias
+            .Where(c => !c.Eliminado)
+            .Include(c => c.GrupoCategoria)
+            .OrderBy(c => c.GrupoCategoria!.Nombre)
+            .ThenBy(c => c.Nombre)
+            .ToListAsync();
+    }
+
+    public async Task SaveCategoriaAsync(Categoria categoria)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        categoria.FechaModificacion = DateTime.Now;
+        if (categoria.Id == Guid.Empty)
+        {
+            categoria.Id = Guid.NewGuid();
+            db.Categorias.Add(categoria);
+        }
+        else
+        {
+            db.Categorias.Update(categoria);
+        }
+        await db.SaveChangesAsync();
+    }
+
+    public async Task EliminarCategoriaAsync(Guid id)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var cat = await db.Categorias.FindAsync(id);
+        if (cat == null) return;
+        cat.Eliminado = true;
+        cat.FechaModificacion = DateTime.Now;
+        await db.SaveChangesAsync();
+    }
+
+    // ── Gastos CRUD ───────────────────────────────────────────────────────────
+
+    public async Task SaveGastoAsync(Gasto gasto)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        gasto.FechaModificacion = DateTime.Now;
+        if (gasto.Id == Guid.Empty)
+        {
+            gasto.Id = Guid.NewGuid();
+            db.Gastos.Add(gasto);
+        }
+        else
+        {
+            db.Gastos.Update(gasto);
+        }
+        await db.SaveChangesAsync();
+    }
+
+    public async Task EliminarGastoAsync(Guid id)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        var gasto = await db.Gastos.FindAsync(id);
+        if (gasto == null) return;
+        gasto.Eliminado = true;
+        gasto.FechaModificacion = DateTime.Now;
+        await db.SaveChangesAsync();
+    }
+
+    public async Task<List<Usuario>> GetUsuariosAsync()
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+        return await db.Usuarios.OrderBy(u => u.Nombre).ToListAsync();
+    }
 }

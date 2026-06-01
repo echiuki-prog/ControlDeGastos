@@ -1,0 +1,159 @@
+@page "/grupos"
+@rendermode InteractiveServer
+@inject GastosService GastosService
+
+<h1 class="page-title">Grupos de Categorías</h1>
+
+<div class="toolbar">
+    <button class="btn btn-primary" @onclick="NuevoGrupo">+ Nuevo Grupo</button>
+</div>
+
+<div class="table-card">
+    @if (cargando)
+    {
+        <div class="loading">Cargando...</div>
+    }
+    else if (!grupos.Any())
+    {
+        <div class="empty-state">No hay grupos registrados.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Categorías activas</th>
+                    <th style="width:100px">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var grupo in grupos)
+                {
+                    <tr>
+                        <td>@grupo.Nombre</td>
+                        <td>@grupo.Categorias.Count</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-icon" @onclick="() => EditarGrupo(grupo)" title="Editar">✏️</button>
+                                <button class="btn-icon" @onclick="() => ConfirmarEliminar(grupo)" title="Eliminar">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@if (mostrarModal)
+{
+    <div class="modal-overlay" @onclick="CerrarModal">
+        <div class="modal-box" @onclick:stopPropagation>
+            <div class="modal-header">
+                <span class="modal-title">@(editando.Id == Guid.Empty ? "Nuevo Grupo" : "Editar Grupo")</span>
+                <span class="modal-close" @onclick="CerrarModal">×</span>
+            </div>
+            <div class="form-group">
+                <label>Nombre</label>
+                <input @bind="editando.Nombre" placeholder="Nombre del grupo" maxlength="100" />
+            </div>
+            @if (!string.IsNullOrEmpty(errorMsg))
+            {
+                <div class="error-msg">@errorMsg</div>
+            }
+            <div class="modal-footer">
+                <button class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
+                <button class="btn btn-primary" @onclick="Guardar">Guardar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (mostrarConfirm)
+{
+    <div class="modal-overlay" @onclick="() => mostrarConfirm = false">
+        <div class="confirm-box" @onclick:stopPropagation>
+            <p>¿Eliminar el grupo <strong>@grupoAEliminar?.Nombre</strong>?</p>
+            @if (!string.IsNullOrEmpty(errorMsg))
+            {
+                <div class="error-msg" style="margin-top:0.75rem">@errorMsg</div>
+            }
+            <div class="modal-footer">
+                <button class="btn btn-secondary" @onclick="() => mostrarConfirm = false">Cancelar</button>
+                <button class="btn btn-danger" @onclick="Eliminar">Eliminar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    List<GrupoCategoria> grupos = new();
+    bool cargando = true;
+    bool mostrarModal;
+    bool mostrarConfirm;
+    GrupoCategoria editando = new();
+    GrupoCategoria? grupoAEliminar;
+    string errorMsg = "";
+
+    protected override async Task OnInitializedAsync() => await Cargar();
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        grupos = await GastosService.GetGruposAsync();
+        cargando = false;
+    }
+
+    private void NuevoGrupo()
+    {
+        editando = new GrupoCategoria();
+        errorMsg = "";
+        mostrarModal = true;
+    }
+
+    private void EditarGrupo(GrupoCategoria grupo)
+    {
+        editando = new GrupoCategoria { Id = grupo.Id, Nombre = grupo.Nombre };
+        errorMsg = "";
+        mostrarModal = true;
+    }
+
+    private void CerrarModal()
+    {
+        mostrarModal = false;
+        errorMsg = "";
+    }
+
+    private async Task Guardar()
+    {
+        if (string.IsNullOrWhiteSpace(editando.Nombre))
+        {
+            errorMsg = "El nombre es obligatorio.";
+            return;
+        }
+        await GastosService.SaveGrupoAsync(editando);
+        mostrarModal = false;
+        await Cargar();
+    }
+
+    private void ConfirmarEliminar(GrupoCategoria grupo)
+    {
+        grupoAEliminar = grupo;
+        errorMsg = "";
+        mostrarConfirm = true;
+    }
+
+    private async Task Eliminar()
+    {
+        if (grupoAEliminar == null) return;
+        var ok = await GastosService.EliminarGrupoAsync(grupoAEliminar.Id);
+        if (!ok)
+        {
+            errorMsg = "No se puede eliminar: el grupo tiene categorías activas.";
+            return;
+        }
+        mostrarConfirm = false;
+        await Cargar();
+    }
+}

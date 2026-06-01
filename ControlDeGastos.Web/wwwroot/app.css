@@ -273,3 +273,140 @@ tbody tr:last-child td { border-bottom: none; }
     color: #aaa;
     font-size: 0.9rem;
 }
+
+/* Toolbar */
+.toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1rem;
+}
+
+/* Action buttons in table rows */
+.action-btns {
+    display: flex;
+    gap: 0.3rem;
+}
+
+.btn-icon {
+    background: none;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 0.25rem 0.4rem;
+    cursor: pointer;
+    font-size: 0.8rem;
+    line-height: 1;
+    transition: background 0.15s, border-color 0.15s;
+}
+
+.btn-icon:hover { background: #f5f5f5; border-color: #ccc; }
+
+.btn-danger { background: #fee2e2; color: #dc2626; border-color: #fca5a5; }
+.btn-danger:hover { background: #fecaca; }
+
+/* Modal */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: #00000055;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 500px;
+    box-shadow: 0 8px 32px #0003;
+}
+
+.confirm-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 1.75rem 2rem;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 8px 32px #0003;
+    line-height: 1.6;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.modal-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #1a1a2e;
+}
+
+.modal-close {
+    cursor: pointer;
+    font-size: 1.5rem;
+    color: #bbb;
+    line-height: 1;
+    padding: 0 0.25rem;
+}
+
+.modal-close:hover { color: #555; }
+
+.modal-footer {
+    display: flex;
+    gap: 0.75rem;
+    justify-content: flex-end;
+    margin-top: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    margin-bottom: 1rem;
+    flex: 1;
+}
+
+.form-group label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    background: #fafafa;
+    color: #1a1a2e;
+    outline: none;
+    font-family: inherit;
+    width: 100%;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #6c63ff;
+    background: #fff;
+}
+
+.form-row {
+    display: flex;
+    gap: 1rem;
+}
+
+.error-msg {
+    color: #dc2626;
+    font-size: 0.82rem;
+    padding: 0.25rem 0;
+}

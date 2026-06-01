@@ -1,0 +1,173 @@
+@page "/categorias"
+@rendermode InteractiveServer
+@inject GastosService GastosService
+
+<h1 class="page-title">Categorías</h1>
+
+<div class="toolbar">
+    <button class="btn btn-primary" @onclick="NuevaCategoria">+ Nueva Categoría</button>
+</div>
+
+<div class="table-card">
+    @if (cargando)
+    {
+        <div class="loading">Cargando...</div>
+    }
+    else if (!categorias.Any())
+    {
+        <div class="empty-state">No hay categorías registradas.</div>
+    }
+    else
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Grupo</th>
+                    <th style="width:100px">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var cat in categorias)
+                {
+                    <tr>
+                        <td>@cat.Nombre</td>
+                        <td><span class="badge">@(cat.GrupoCategoria?.Nombre ?? "—")</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="btn-icon" @onclick="() => EditarCategoria(cat)" title="Editar">✏️</button>
+                                <button class="btn-icon" @onclick="() => ConfirmarEliminar(cat)" title="Eliminar">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
+
+@if (mostrarModal)
+{
+    <div class="modal-overlay" @onclick="CerrarModal">
+        <div class="modal-box" @onclick:stopPropagation>
+            <div class="modal-header">
+                <span class="modal-title">@(editando.Id == Guid.Empty ? "Nueva Categoría" : "Editar Categoría")</span>
+                <span class="modal-close" @onclick="CerrarModal">×</span>
+            </div>
+            <div class="form-group">
+                <label>Nombre</label>
+                <input @bind="editando.Nombre" placeholder="Nombre de la categoría" maxlength="100" />
+            </div>
+            <div class="form-group">
+                <label>Grupo</label>
+                <select @bind="grupoSeleccionadoId">
+                    <option value="">— Seleccioná un grupo —</option>
+                    @foreach (var g in grupos)
+                    {
+                        <option value="@g.Id">@g.Nombre</option>
+                    }
+                </select>
+            </div>
+            @if (!string.IsNullOrEmpty(errorMsg))
+            {
+                <div class="error-msg">@errorMsg</div>
+            }
+            <div class="modal-footer">
+                <button class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
+                <button class="btn btn-primary" @onclick="Guardar">Guardar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@if (mostrarConfirm)
+{
+    <div class="modal-overlay" @onclick="() => mostrarConfirm = false">
+        <div class="confirm-box" @onclick:stopPropagation>
+            <p>¿Eliminar la categoría <strong>@catAEliminar?.Nombre</strong>?</p>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" @onclick="() => mostrarConfirm = false">Cancelar</button>
+                <button class="btn btn-danger" @onclick="Eliminar">Eliminar</button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    List<Categoria> categorias = new();
+    List<GrupoCategoria> grupos = new();
+    bool cargando = true;
+    bool mostrarModal;
+    bool mostrarConfirm;
+    Categoria editando = new();
+    Categoria? catAEliminar;
+    string grupoSeleccionadoId = "";
+    string errorMsg = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        grupos = await GastosService.GetGruposAsync();
+        await Cargar();
+    }
+
+    private async Task Cargar()
+    {
+        cargando = true;
+        categorias = await GastosService.GetCategoriasAsync();
+        cargando = false;
+    }
+
+    private void NuevaCategoria()
+    {
+        editando = new Categoria();
+        grupoSeleccionadoId = "";
+        errorMsg = "";
+        mostrarModal = true;
+    }
+
+    private void EditarCategoria(Categoria cat)
+    {
+        editando = new Categoria { Id = cat.Id, Nombre = cat.Nombre, GrupoCategoriaId = cat.GrupoCategoriaId };
+        grupoSeleccionadoId = cat.GrupoCategoriaId.ToString();
+        errorMsg = "";
+        mostrarModal = true;
+    }
+
+    private void CerrarModal()
+    {
+        mostrarModal = false;
+        errorMsg = "";
+    }
+
+    private async Task Guardar()
+    {
+        if (string.IsNullOrWhiteSpace(editando.Nombre))
+        {
+            errorMsg = "El nombre es obligatorio.";
+            return;
+        }
+        if (string.IsNullOrEmpty(grupoSeleccionadoId) || !Guid.TryParse(grupoSeleccionadoId, out var gid))
+        {
+            errorMsg = "Seleccioná un grupo.";
+            return;
+        }
+        editando.GrupoCategoriaId = gid;
+        await GastosService.SaveCategoriaAsync(editando);
+        mostrarModal = false;
+        await Cargar();
+    }
+
+    private void ConfirmarEliminar(Categoria cat)
+    {
+        catAEliminar = cat;
+        mostrarConfirm = true;
+    }
+
+    private async Task Eliminar()
+    {
+        if (catAEliminar == null) return;
+        await GastosService.EliminarCategoriaAsync(catAEliminar.Id);
+        mostrarConfirm = false;
+        await Cargar();
+    }
+}
