@@ -155,7 +155,7 @@ public class GastosService
     public async Task SaveGrupoAsync(GrupoCategoria grupo)
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
-        grupo.FechaModificacion = DateTime.Now;
+        grupo.FechaModificacion = DateTime.UtcNow;
         if (grupo.Id == Guid.Empty)
         {
             grupo.Id = Guid.NewGuid();
@@ -177,7 +177,7 @@ public class GastosService
         if (grupo == null) return false;
         if (grupo.Categorias.Any()) return false;
         grupo.Eliminado = true;
-        grupo.FechaModificacion = DateTime.Now;
+        grupo.FechaModificacion = DateTime.UtcNow;
         await db.SaveChangesAsync();
         return true;
     }
@@ -198,7 +198,7 @@ public class GastosService
     public async Task SaveCategoriaAsync(Categoria categoria)
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
-        categoria.FechaModificacion = DateTime.Now;
+        categoria.FechaModificacion = DateTime.UtcNow;
         if (categoria.Id == Guid.Empty)
         {
             categoria.Id = Guid.NewGuid();
@@ -217,7 +217,7 @@ public class GastosService
         var cat = await db.Categorias.FindAsync(id);
         if (cat == null) return;
         cat.Eliminado = true;
-        cat.FechaModificacion = DateTime.Now;
+        cat.FechaModificacion = DateTime.UtcNow;
         await db.SaveChangesAsync();
     }
 
@@ -226,7 +226,7 @@ public class GastosService
     public async Task SaveGastoAsync(Gasto gasto)
     {
         await using var db = await _dbFactory.CreateDbContextAsync();
-        gasto.FechaModificacion = DateTime.Now;
+        gasto.FechaModificacion = DateTime.UtcNow;
         if (gasto.Id == Guid.Empty)
         {
             gasto.Id = Guid.NewGuid();
@@ -245,7 +245,7 @@ public class GastosService
         var gasto = await db.Gastos.FindAsync(id);
         if (gasto == null) return;
         gasto.Eliminado = true;
-        gasto.FechaModificacion = DateTime.Now;
+        gasto.FechaModificacion = DateTime.UtcNow;
         await db.SaveChangesAsync();
     }
 
