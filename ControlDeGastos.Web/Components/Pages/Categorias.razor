@@ -4,6 +4,49 @@
 
 <h1 class="page-title">Categorías</h1>
 
+<div class="filter-section">
+    <span class="filter-label">Grupo</span>
+    <div class="searchable-select @(dropdownAbierto ? "open" : "")">
+        <div class="searchable-select-trigger">
+            <input value="@(dropdownAbierto ? busquedaGrupo : grupoFiltroNombre)"
+                   @oninput="OnBusquedaInput"
+                   @onfocus="AbrirDropdown"
+                   placeholder="Todos los grupos" />
+            <span class="ss-arrow" @onclick="ToggleDropdown">▾</span>
+        </div>
+        @if (dropdownAbierto)
+        {
+            <div class="searchable-select-dropdown">
+                <div class="ss-option @(string.IsNullOrEmpty(grupoFiltroId) ? "selected" : "")"
+                     @onclick="() => SeleccionarGrupo(null)">
+                    Todos los grupos
+                </div>
+                @foreach (var g in GruposFiltrados)
+                {
+                    var gx = g;
+                    <div class="ss-option @(grupoFiltroId == gx.Id.ToString() ? "selected" : "")"
+                         @onclick="() => SeleccionarGrupo(gx)">
+                        @gx.Nombre
+                    </div>
+                }
+                @if (!GruposFiltrados.Any() && !string.IsNullOrWhiteSpace(busquedaGrupo))
+                {
+                    <div class="ss-empty">Sin resultados</div>
+                }
+            </div>
+        }
+    </div>
+    @if (!string.IsNullOrEmpty(grupoFiltroId))
+    {
+        <button class="btn-clear-filter" @onclick="LimpiarFiltro" title="Quitar filtro">×</button>
+    }
+</div>
+
+@if (dropdownAbierto)
+{
+    <div class="dropdown-backdrop" @onclick="CerrarDropdown"></div>
+}
+
 <div class="toolbar">
     <button class="btn btn-primary" @onclick="NuevaCategoria">+ Nueva Categoría</button>
 </div>
@@ -13,7 +56,7 @@
     {
         <div class="loading">Cargando...</div>
     }
-    else if (!categorias.Any())
+    else if (!CategoriasFiltradas.Any())
     {
         <div class="empty-state">No hay categorías registradas.</div>
     }
@@ -28,15 +71,16 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach (var cat in categorias)
+                @foreach (var cat in CategoriasFiltradas)
                 {
+                    var catx = cat;
                     <tr>
-                        <td>@cat.Nombre</td>
-                        <td><span class="badge">@(cat.GrupoCategoria?.Nombre ?? "—")</span></td>
+                        <td>@catx.Nombre</td>
+                        <td><span class="badge">@(catx.GrupoCategoria?.Nombre ?? "—")</span></td>
                         <td>
                             <div class="action-btns">
-                                <button class="btn-icon" @onclick="() => EditarCategoria(cat)" title="Editar">✏️</button>
-                                <button class="btn-icon" @onclick="() => ConfirmarEliminar(cat)" title="Eliminar">🗑️</button>
+                                <button class="btn-icon" @onclick="() => EditarCategoria(catx)" title="Editar">✏️</button>
+                                <button class="btn-icon btn-danger" @onclick="() => ConfirmarEliminar(catx)" title="Eliminar">🗑️</button>
                             </div>
                         </td>
                     </tr>
@@ -102,7 +146,21 @@
     Categoria editando = new();
     Categoria? catAEliminar;
     string grupoSeleccionadoId = "";
+    string grupoFiltroId = "";
+    string grupoFiltroNombre = "";
+    string busquedaGrupo = "";
+    bool dropdownAbierto;
     string errorMsg = "";
+
+    IEnumerable<GrupoCategoria> GruposFiltrados =>
+        string.IsNullOrWhiteSpace(busquedaGrupo)
+            ? grupos
+            : grupos.Where(g => g.Nombre.Contains(busquedaGrupo, StringComparison.OrdinalIgnoreCase));
+
+    IEnumerable<Categoria> CategoriasFiltradas =>
+        string.IsNullOrEmpty(grupoFiltroId)
+            ? categorias
+            : categorias.Where(c => c.GrupoCategoriaId.ToString() == grupoFiltroId);
 
     protected override async Task OnInitializedAsync()
     {
@@ -115,6 +173,46 @@
         cargando = true;
         categorias = await GastosService.GetCategoriasAsync();
         cargando = false;
+    }
+
+    private void AbrirDropdown()
+    {
+        busquedaGrupo = "";
+        dropdownAbierto = true;
+    }
+
+    private void CerrarDropdown()
+    {
+        busquedaGrupo = "";
+        dropdownAbierto = false;
+    }
+
+    private void ToggleDropdown()
+    {
+        if (dropdownAbierto) CerrarDropdown();
+        else AbrirDropdown();
+    }
+
+    private void OnBusquedaInput(ChangeEventArgs e)
+    {
+        busquedaGrupo = e.Value?.ToString() ?? "";
+        dropdownAbierto = true;
+    }
+
+    private void SeleccionarGrupo(GrupoCategoria? grupo)
+    {
+        grupoFiltroId = grupo?.Id.ToString() ?? "";
+        grupoFiltroNombre = grupo?.Nombre ?? "";
+        busquedaGrupo = "";
+        dropdownAbierto = false;
+    }
+
+    private void LimpiarFiltro()
+    {
+        grupoFiltroId = "";
+        grupoFiltroNombre = "";
+        busquedaGrupo = "";
+        dropdownAbierto = false;
     }
 
     private void NuevaCategoria()
