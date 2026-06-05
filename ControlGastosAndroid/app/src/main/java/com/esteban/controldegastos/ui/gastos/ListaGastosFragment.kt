@@ -96,8 +96,8 @@ class ListaGastosFragment : Fragment() {
             viewModel.filtrarMisGastos.value = checked
         }
 
-        view.findViewById<Button>(R.id.btnResumen).setOnClickListener {
-            findNavController().navigate(R.id.action_lista_to_resumen)
+        view.findViewById<Button>(R.id.btnResumenCategoria).setOnClickListener {
+            findNavController().navigate(R.id.action_lista_to_resumen_categoria)
         }
 
         view.findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->

@@ -2,6 +2,7 @@ package com.esteban.controldegastos.data.local.dao
 
 import androidx.room.*
 import com.esteban.controldegastos.data.local.entities.Gasto
+import com.esteban.controldegastos.data.local.entities.ResumenCategoria
 import com.esteban.controldegastos.data.local.entities.ResumenGrupo
 import kotlinx.coroutines.flow.Flow
 
@@ -55,4 +56,24 @@ interface GastoDao {
 
     @Query("UPDATE gastos SET eliminado = 1, sincronizado = 0, fechaModificacion = :fechaModificacion WHERE id = :id")
     suspend fun eliminar(id: String, fechaModificacion: String)
+
+    @Query("""
+        SELECT c.nombre AS nombre, SUM(g.monto) AS total
+        FROM gastos g
+        INNER JOIN categorias c ON g.categoriaId = c.id
+        WHERE g.eliminado = 0 AND g.fecha LIKE :mesPrefix
+        GROUP BY c.id
+        ORDER BY total DESC
+    """)
+    fun getResumenPorCategoria(mesPrefix: String): Flow<List<ResumenCategoria>>
+
+    @Query("""
+        SELECT c.nombre AS nombre, SUM(g.monto) AS total
+        FROM gastos g
+        INNER JOIN categorias c ON g.categoriaId = c.id
+        WHERE g.eliminado = 0 AND g.fecha LIKE :mesPrefix AND c.grupoCategoriaId = :grupoId
+        GROUP BY c.id
+        ORDER BY total DESC
+    """)
+    fun getResumenPorCategoriaYGrupo(mesPrefix: String, grupoId: String): Flow<List<ResumenCategoria>>
 }

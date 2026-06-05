@@ -46,6 +46,8 @@ class GastosRepository(context: Context) {
     fun getGastosPorMesYUsuario(mesPrefix: String, usuarioId: String): Flow<List<Gasto>> = db.gastoDao().getByMesYUsuario("$mesPrefix%", usuarioId)
     fun getResumenPorGrupo(mesPrefix: String): Flow<List<ResumenGrupo>> = db.gastoDao().getResumenPorGrupo("$mesPrefix%")
     fun getResumenPorGrupoYUsuario(mesPrefix: String, usuarioId: String): Flow<List<ResumenGrupo>> = db.gastoDao().getResumenPorGrupoYUsuario("$mesPrefix%", usuarioId)
+    fun getResumenPorCategoria(mesPrefix: String): Flow<List<com.esteban.controldegastos.data.local.entities.ResumenCategoria>> = db.gastoDao().getResumenPorCategoria("$mesPrefix%")
+    fun getResumenPorCategoriaYGrupo(mesPrefix: String, grupoId: String): Flow<List<com.esteban.controldegastos.data.local.entities.ResumenCategoria>> = db.gastoDao().getResumenPorCategoriaYGrupo("$mesPrefix%", grupoId)
     fun getCategorias(): Flow<List<Categoria>> = db.categoriaDao().getAll()
     fun getCategoriasPorGrupo(grupoId: String): Flow<List<Categoria>> =
         db.categoriaDao().getByGrupo(grupoId)

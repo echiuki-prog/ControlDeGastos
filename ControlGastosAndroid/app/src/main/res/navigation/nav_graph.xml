@@ -36,6 +36,9 @@
             android:id="@+id/action_lista_to_resumen"
             app:destination="@id/resumenGastosFragment" />
         <action
+            android:id="@+id/action_lista_to_resumen_categoria"
+            app:destination="@id/resumenCategoriaFragment" />
+        <action
             android:id="@+id/action_lista_to_seleccion"
             app:destination="@id/seleccionUsuarioFragment"
             app:popUpTo="@id/nav_graph"
@@ -57,5 +60,10 @@
         android:id="@+id/resumenGastosFragment"
         android:name="com.esteban.controldegastos.ui.gastos.ResumenGastosFragment"
         android:label="Resumen" />
+
+    <fragment
+        android:id="@+id/resumenCategoriaFragment"
+        android:name="com.esteban.controldegastos.ui.gastos.ResumenCategoriaFragment"
+        android:label="Resumen por categoría" />
 
 </navigation>

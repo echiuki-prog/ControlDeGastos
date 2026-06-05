@@ -78,12 +78,12 @@
                 android:textSize="13sp" />
 
             <Button
-                android:id="@+id/btnResumen"
+                android:id="@+id/btnResumenCategoria"
                 style="@style/Widget.MaterialComponents.Button.TextButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ver resumen"
-                android:paddingStart="16dp"
+                android:text="Ver Resumen"
+                android:paddingStart="0dp"
                 android:paddingEnd="16dp" />
 
         </LinearLayout>

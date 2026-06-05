@@ -13,6 +13,7 @@ import com.esteban.controldegastos.data.local.AppDatabase
 import com.esteban.controldegastos.data.local.entities.Categoria
 import com.esteban.controldegastos.data.local.entities.Gasto
 import com.esteban.controldegastos.data.local.entities.GrupoCategoria
+import com.esteban.controldegastos.data.local.entities.ResumenCategoria
 import com.esteban.controldegastos.data.local.entities.ResumenGrupo
 import com.esteban.controldegastos.data.local.entities.Usuario
 import com.esteban.controldegastos.repository.GastosRepository
@@ -27,6 +28,8 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.UUID
+
+data class FiltroCategoria(val mes: String, val grupoId: String?)
 
 class GastosViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -50,6 +53,17 @@ class GastosViewModel(application: Application) : AndroidViewModel(application) 
         if (filtrar) repository.getResumenPorGrupoYUsuario(mesActualPrefix, usuarioActualId).asLiveData()
         else repository.getResumenPorGrupo(mesActualPrefix).asLiveData()
     }
+    val filtroCategoria = MutableLiveData(FiltroCategoria(YearMonth.now().toString(), null))
+    val resumenPorCategoria: LiveData<List<ResumenCategoria>> = filtroCategoria.switchMap { f ->
+        if (f.grupoId == null)
+            repository.getResumenPorCategoria(f.mes).asLiveData()
+        else
+            repository.getResumenPorCategoriaYGrupo(f.mes, f.grupoId).asLiveData()
+    }
+    val resumenPorGrupoFiltrado: LiveData<List<ResumenGrupo>> = filtroCategoria.switchMap { f ->
+        repository.getResumenPorGrupo(f.mes).asLiveData()
+    }
+
     val categorias: LiveData<List<Categoria>> = repository.getCategorias().asLiveData()
     val gruposCategorias: LiveData<List<GrupoCategoria>> = repository.getGruposCategorias().asLiveData()
     val usuarios: LiveData<List<Usuario>> = repository.getUsuarios().asLiveData()
