@@ -68,6 +68,33 @@ else
             </div>
         </div>
     </div>
+
+    <div class="chart-card grupos-summary-card">
+        <div class="chart-title">Por grupo — @DateTime.Now.ToString("MMMM yyyy")</div>
+        @if (ResumenPorGrupo.Any())
+        {
+            <div class="grupos-lista">
+                <div class="grupo-item grupo-header">
+                    <span class="grupo-nombre">Grupo</span>
+                    <span class="grupo-total">Importe</span>
+                    <span class="grupo-pct">%</span>
+                </div>
+                @foreach (var item in ResumenPorGrupo)
+                {
+                    var pct = totalMesActual > 0 ? (item.Total / totalMesActual * 100) : 0m;
+                    <div class="grupo-item">
+                        <span class="grupo-nombre">@item.Grupo</span>
+                        <span class="grupo-total">$@item.Total.ToString("N0")</span>
+                        <span class="grupo-pct">@pct.ToString("N1")%</span>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="sin-datos" style="height: 60px;">Sin gastos registrados este mes</div>
+        }
+    </div>
 }
 
 @code {
@@ -78,6 +105,12 @@ else
     int cantidadGastos;
     List<ResumenCategoria> resumenCategorias = new();
     List<ResumenMes> resumenMeses = new();
+
+    private IEnumerable<(string Grupo, decimal Total)> ResumenPorGrupo =>
+        resumenCategorias
+            .GroupBy(r => r.Grupo)
+            .Select(g => (Grupo: g.Key, Total: g.Sum(r => r.Total)))
+            .OrderBy(g => g.Grupo);
 
     protected override async Task OnInitializedAsync()
     {

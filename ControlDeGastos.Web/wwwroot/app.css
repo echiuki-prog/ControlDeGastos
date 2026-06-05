@@ -274,6 +274,57 @@ tbody tr:last-child td { border-bottom: none; }
     font-size: 0.9rem;
 }
 
+/* Grupos summary */
+.grupos-summary-card {
+    margin-top: 1.5rem;
+    max-width: 50%;
+}
+
+.grupos-lista {
+    display: flex;
+    flex-direction: column;
+}
+
+.grupo-item {
+    display: grid;
+    grid-template-columns: 1fr 140px 70px;
+    align-items: center;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 0.9rem;
+}
+
+.grupo-item:last-child {
+    border-bottom: none;
+}
+
+.grupo-header {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #999;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #e8e8e8;
+}
+
+.grupo-nombre {
+    font-weight: 500;
+    color: #333;
+}
+
+.grupo-total {
+    font-weight: 600;
+    color: #222;
+    text-align: right;
+}
+
+.grupo-pct {
+    color: #888;
+    font-size: 0.85rem;
+    text-align: right;
+}
+
 /* Toolbar */
 .toolbar {
     display: flex;
