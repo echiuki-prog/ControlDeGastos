@@ -6,10 +6,10 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CategoriaDao {
-    @Query("SELECT * FROM categorias WHERE eliminado = 0")
+    @Query("SELECT * FROM categorias WHERE eliminado = 0 ORDER BY nombre ASC")
     fun getAll(): Flow<List<Categoria>>
 
-    @Query("SELECT * FROM categorias WHERE grupoCategoriaId = :grupoId AND eliminado = 0")
+    @Query("SELECT * FROM categorias WHERE grupoCategoriaId = :grupoId AND eliminado = 0 ORDER BY nombre ASC")
     fun getByGrupo(grupoId: String): Flow<List<Categoria>>
 
     @Query("SELECT * FROM categorias WHERE sincronizado = 0")

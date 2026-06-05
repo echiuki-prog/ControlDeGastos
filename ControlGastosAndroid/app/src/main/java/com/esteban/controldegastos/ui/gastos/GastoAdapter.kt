@@ -3,6 +3,7 @@ package com.esteban.controldegastos.ui.gastos
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -29,6 +30,7 @@ class GastoAdapter(
         val tvDescripcion: TextView = view.findViewById(R.id.tvDescripcion)
         val tvFecha: TextView = view.findViewById(R.id.tvFecha)
         val tvUsuario: TextView = view.findViewById(R.id.tvUsuario)
+        val ivPendingSync: ImageView = view.findViewById(R.id.ivPendingSync)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -47,6 +49,8 @@ class GastoAdapter(
         holder.tvDescripcion.visibility = if (gasto.descripcion.isNullOrEmpty()) View.GONE else View.VISIBLE
         holder.tvFecha.text = formatearFecha(gasto.fecha)
         holder.tvUsuario.text = usuario?.nombre ?: ""
+
+        holder.ivPendingSync.visibility = if (gasto.sincronizado) View.GONE else View.VISIBLE
 
         holder.itemView.setOnClickListener { onItemClick(gasto) }
     }

@@ -7,7 +7,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
+import com.google.android.material.snackbar.Snackbar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -100,6 +102,11 @@ class ListaGastosFragment : Fragment() {
 
         view.findViewById<MaterialToolbar>(R.id.toolbar).setOnMenuItemClickListener { item ->
             when (item.itemId) {
+                R.id.action_sincronizar -> {
+                    viewModel.sincronizar(mostrarFeedback = true)
+                    Toast.makeText(requireContext(), "Sincronizando...", Toast.LENGTH_SHORT).show()
+                    true
+                }
                 R.id.action_cambiar_usuario -> {
                     requireContext()
                         .getSharedPreferences("sync_prefs", Context.MODE_PRIVATE)
@@ -123,7 +130,14 @@ class ListaGastosFragment : Fragment() {
             progressSync.visibility = if (syncing) View.VISIBLE else View.GONE
         }
 
-        // Sincronizar al abrir la pantalla
+        viewModel.syncResultado.observe(viewLifecycleOwner) { exito ->
+            exito ?: return@observe
+            val msg = if (exito) "Sincronización completada" else "Sin conexión, los cambios se enviarán cuando haya red"
+            Snackbar.make(view, msg, Snackbar.LENGTH_LONG).show()
+            viewModel.consumirSyncResultado()
+        }
+
+        // Sincronizar al abrir la pantalla (silencioso)
         viewModel.sincronizar()
     }
 }
